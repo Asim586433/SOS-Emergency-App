@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SOS Emergency App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 400px;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            margin-top: 20px;
+        }
+        
+        header {
+            background: rgba(0, 0, 0, 0.8);
+            padding: 20px;
+            text-align: center;
+            border-bottom: 2px solid #ff3b30;
+        }
+        
+        h1 {
+            font-size: 28px;
+            margin-bottom: 5px;
+            color: #ff3b30;
+        }
+        
+        .subtitle {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+        
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 20px;
+            background: rgba(0, 0, 0, 0.6);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .status-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .status-label {
+            font-size: 12px;
+            opacity: 0.7;
+        }
+        
+        .status-value {
+            font-size: 16px;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+        
+        .sos-button-container {
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .sos-button {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: #ff3b30;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 32px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 0 0 0 rgba(255, 59, 48, 0.7);
+            animation: pulse 2s infinite;
+            transition: all 0.3s;
+            user-select: none;
+        }
+        
+        .sos-button:active {
+            transform: scale(0.95);
+            box-shadow: 0 0 0 20px rgba(255, 59, 48, 0);
+        }
+        
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(255, 59, 48, 0.7);
+            }
+            70% {
+                box-shadow: 0 0 0 20px rgba(255, 59, 48, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(255, 59, 48, 0);
+            }
+        }
+        
+        .contacts-section {
+            padding: 20px;
+        }
+        
+        .section-title {
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: #ff3b30;
+        }
+        
+        .contact-list {
+            list-style: none;
+        }
+        
+        .contact-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .contact-name {
+            font-weight: bold;
+        }
+        
+        .contact-number {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+        
+        .location-section {
+            padding: 20px;
+        }
+        
+        .location-map {
+            height: 150px;
+            background: #2c3e50;
+            border-radius: 10px;
+            margin-top: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .location-pin {
+            width: 30px;
+            height: 30px;
+            background: #ff3b30;
+            border-radius: 50% 50% 50% 0;
+            transform: rotate(-45deg);
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            margin: -15px 0 0 -15px;
+        }
+        
+        .location-pin:after {
+            content: '';
+            width: 14px;
+            height: 14px;
+            margin: 8px 0 0 8px;
+            background: white;
+            position: absolute;
+            border-radius: 50%;
+        }
+        
+        .location-details {
+            margin-top: 10px;
+            font-size: 14px;
+            opacity: 0.8;
+        }
+        
+        .settings-section {
+            padding: 20px;
+        }
+        
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .toggle {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+        
+        .toggle input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 24px;
+        }
+        
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .slider {
+            background-color: #ff3b30;
+        }
+        
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            font-size: 12px;
+            opacity: 0.7;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .alert-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+        
+        .alert-modal.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+        
+        .alert-content {
+            background: #1a1a1a;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            max-width: 300px;
+            width: 90%;
+            border: 2px solid #ff3b30;
+        }
+        
+        .alert-title {
+            font-size: 24px;
+            color: #ff3b30;
+            margin-bottom: 15px;
+        }
+        
+        .alert-message {
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+        
+        .alert-button {
+            background: #ff3b30;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .alert-button:hover {
+            background: #ff5e55;
+        }
+        
+        .countdown {
+            font-size: 36px;
+            font-weight: bold;
+            color: #ff3b30;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>SOS EMERGENCY</h1>
+            <p class="subtitle">Help is just one tap away</p>
+        </header>
+        
+        <div class="status-bar">
+            <div class="status-item">
+                <span class="status-label">BATTERY</span>
+                <span class="status-value">85%</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">SIGNAL</span>
+                <span class="status-value">Excellent</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">LOCATION</span>
+                <span class="status-value">Active</span>
+            </div>
+        </div>
+        
+        <div class="sos-button-container">
+            <div class="sos-button" id="sosButton">
+                SOS
+            </div>
+        </div>
+        
+        <div class="contacts-section">
+            <h2 class="section-title">EMERGENCY CONTACTS</h2>
+            <ul class="contact-list">
+                <li class="contact-item">
+                    <div>
+                        <div class="contact-name">Emergency Services</div>
+                        <div class="contact-number">911</div>
+                    </div>
+                </li>
+                <li class="contact-item">
+                    <div>
+                        <div class="contact-name">Sarah Johnson</div>
+                        <div class="contact-number">+1 (555) 123-4567</div>
+                    </div>
+                </li>
+                <li class="contact-item">
+                    <div>
+                        <div class="contact-name">Michael Brown</div>
+                        <div class="contact-number">+1 (555) 987-6543</div>
+                    </div>
+                </li>
+            </ul>
+        </div>
+        
+        <div class="location-section">
+            <h2 class="section-title">CURRENT LOCATION</h2>
+            <div class="location-map">
+                <div class="location-pin"></div>
+            </div>
+            <div class="location-details">
+                <div>123 Main Street, Downtown</div>
+                <div>Cityville, State 12345</div>
+                <div>Lat: 40.7128° N, Long: 74.0060° W</div>
+            </div>
+        </div>
+        
+        <div class="settings-section">
+            <h2 class="section-title">APP SETTINGS</h2>
+            <div class="setting-item">
+                <span>Auto-send location</span>
+                <label class="toggle">
+                    <input type="checkbox" checked>
+                    <span class="slider"></span>
+                </label>
+            </div>
+            <div class="setting-item">
+                <span>Send SMS alerts</span>
+                <label class="toggle">
+                    <input type="checkbox" checked>
+                    <span class="slider"></span>
+                </label>
+            </div>
+            <div class="setting-item">
+                <span>Countdown timer</span>
+                <label class="toggle">
+                    <input type="checkbox" checked>
+                    <span class="slider"></span>
+                </label>
+            </div>
+        </div>
+        
+        <footer>
+            <p>In case of emergency, press the SOS button</p>
+            <p>This app requires location permissions to function properly</p>
+        </footer>
+    </div>
+    
+    <div class="alert-modal" id="alertModal">
+        <div class="alert-content">
+            <h2 class="alert-title">EMERGENCY ALERT</h2>
+            <div class="countdown" id="countdown">5</div>
+            <p class="alert-message">Emergency message and location will be sent to your contacts in <span id="countdownValue">5</span> seconds.</p>
+            <button class="alert-button" id="cancelButton">CANCEL</button>
+        </div>
+    </div>
+
+    <script>
+        // Get DOM elements
+        const sosButton = document.getElementById('sosButton');
+        const alertModal = document.getElementById('alertModal');
+        const cancelButton = document.getElementById('cancelButton');
+        const countdownElement = document.getElementById('countdown');
+        const countdownValue = document.getElementById('countdownValue');
+        
+        // Countdown variables
+        let countdown;
+        let countdownValueNum = 5;
+        
+        // SOS Button click event
+        sosButton.addEventListener('click', function() {
+            // Show the alert modal
+            alertModal.classList.add('active');
+            
+            // Reset countdown
+            countdownValueNum = 5;
+            countdownElement.textContent = countdownValueNum;
+            countdownValue.textContent = countdownValueNum;
+            
+            // Start countdown
+            countdown = setInterval(function() {
+                countdownValueNum--;
+                countdownElement.textContent = countdownValueNum;
+                countdownValue.textContent = countdownValueNum;
+                
+                if (countdownValueNum <= 0) {
+                    clearInterval(countdown);
+                    sendEmergencyAlert();
+                }
+            }, 1000);
+        });
+        
+        // Cancel button click event
+        cancelButton.addEventListener('click', function() {
+            clearInterval(countdown);
+            alertModal.classList.remove('active');
+        });
+        
+        // Function to simulate sending emergency alert
+        function sendEmergencyAlert() {
+            alertModal.classList.remove('active');
+            
+            // In a real app, this would send actual SMS and location data
+            // For this demo, we'll just show an alert
+            setTimeout(function() {
+                alert('Emergency alert sent! Messages and location data have been delivered to your emergency contacts.');
+            }, 500);
+        }
+        
+        // Simulate getting current location
+        function getCurrentLocation() {
+            // In a real app, this would use the Geolocation API
+            // For this demo, we'll just return a simulated location
+            return {
+                address: "123 Main Street, Downtown, Cityville, State 12345",
+                coordinates: "Lat: 40.7128° N, Long: 74.0060° W"
+            };
+        }
+        
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', function() {
+            // Get and display current location
+            const location = getCurrentLocation();
+            const locationDetails = document.querySelector('.location-details');
+            locationDetails.innerHTML = `
+                <div>${location.address}</div>
+                <div>${location.coordinates}</div>
+            `;
+            
+            // Add click effect to SOS button
+            sosButton.addEventListener('mousedown', function() {
+                this.style.transform = 'scale(0.95)';
+                this.style.boxShadow = '0 0 0 20px rgba(255, 59, 48, 0)';
+            });
+            
+            sosButton.addEventListener('mouseup', function() {
+                this.style.transform = 'scale(1)';
+                this.style.boxShadow = '0 0 0 0 rgba(255, 59, 48, 0.7)';
+            });
+            
+            sosButton.addEventListener('touchstart', function() {
+                this.style.transform = 'scale(0.95)';
+                this.style.boxShadow = '0 0 0 20px rgba(255, 59, 48, 0)';
+            });
+            
+            sosButton.addEventListener('touchend', function() {
+                this.style.transform = 'scale(1)';
+                this.style.boxShadow = '0 0 0 0 rgba(255, 59, 48, 0.7)';
+            });
+        });
+    </script>
+</body>
+</html>
